@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>User Management</title>
+</head>
+<body>
+
+<h3>User Management System</h3>
+
+<input id="name" placeholder="Name">
+<input id="email" placeholder="Email">
+
+<select id="role">
+  <option value="admin">Admin</option>
+  <option value="user">User</option>
+  <option value="guest">Guest</option>
+</select>
+
+<button onclick="addUser()">Add User</button>
+<button onclick="showActive()">Active Users</button>
+<button onclick="displayUsers()">All Users</button>
+
+<hr>
+
+<div id="output"></div>
+
+<script>
+
+let users = [];
+let id = 0;
+
+
+function addUser() {
+
+  const name = document.getElementById("name").value;
+  const email = document.getElementById("email").value;
+  const role = document.getElementById("role").value;
+
+  if(name === "" || email === ""){
+    alert("Enter details");
+    return;
+  }
+
+  const user = {
+    id: ++id,
+    name: name,
+    email: email,
+    role: role,
+    isActive: true
+  };
+
+  users = [...users, user];
+
+  displayUsers();
+}
+
+function displayUsers() {
+
+  let text = "";
+
+  users.forEach(u => {
+    text += `
+    <p>
+    ${u.id} - ${u.name} (${u.role}) - ${u.isActive ? "Active":"Inactive"}
+
+    <button onclick="toggle(${u.id})">Toggle</button>
+    <button onclick="removeUser(${u.id})">Delete</button>
+    </p>`;
+  });
+
+  document.getElementById("output").innerHTML = text;
+}
+
+
+function toggle(id){
+
+  users = users.map(u =>
+    u.id === id ? {...u, isActive: !u.isActive} : u
+  );
+
+  displayUsers();
+}
+
+
+function removeUser(id){
+
+  users = users.filter(u => u.id !== id);
+
+  displayUsers();
+}
+
+
+function showActive(){
+
+  const activeUsers = users.filter(u => u.isActive === true);
+
+  let text = "";
+  activeUsers.forEach(u => {
+    text += `<p>${u.name} - Active</p>`;
+  });
+
+  document.getElementById("output").innerHTML = text;
+}
+
+
+function fakeAPI(){
+  return new Promise((resolve, reject)=>{
+    setTimeout(()=>{
+      users.length > 0
+        ? resolve(users)
+        : reject("No users");
+    },1000);
+  });
+}
+
+fakeAPI()
+.then(data => console.log("Success", data))
+.catch(err => console.log("Error", err))
+.finally(()=> console.log("Finished"));
+
+
+console.log("1 Sync");
+
+setTimeout(()=>{
+  console.log("4 setTimeout");
+},0);
+
+Promise.resolve().then(()=>{
+  console.log("3 Promise");
+});
+
+console.log("2 Sync");
+
+</script>
+
+</body>
+</html>
